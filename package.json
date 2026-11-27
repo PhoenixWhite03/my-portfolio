@@ -1,5 +1,6 @@
 {
   "name": "my-portfolio",
+  "packageManager": "pnpm@11.21.0",
   "type": "module",
   "version": "0.0.1",
   "engines": {
