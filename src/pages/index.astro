@@ -1,16 +1,463 @@
 ---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CertificationCard from '../components/CertificationCard.astro';
+import HeraldicShield from '../components/HeraldicShield.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SectionDivider from '../components/SectionDivider.astro';
+import StackShield from '../components/StackShield.astro';
+import { getProjectCardMedia } from '../lib/projects';
+
+const EMAIL = 'davidcp0515@gmail.com';
+const GITHUB_URL = 'https://github.com/PhoenixWhite03/';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/david-ali-caballero-p%C3%A9rez/';
+
+const projects = (await getCollection('projects'))
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.id.localeCompare(b.id))
+  .slice(0, 4);
+
+const featuredGridClass =
+  projects.length === 4 ? 'mt-12 grid gap-6 md:grid-cols-2' : 'mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3';
+
+const certifications = (await getCollection('certifications')).sort(
+  (a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id),
+);
+
+const isSingleCertification = certifications.length === 1;
+const certificationsLayoutClass = isSingleCertification
+  ? 'mt-12 max-w-2xl mx-auto'
+  : 'mt-12 grid grid-cols-1 gap-6 md:grid-cols-2';
+
+const stack = [
+  {
+    name: 'Frontend & UI',
+    icon: 'frontend',
+    items: ['TypeScript', 'React', 'Astro', 'Tailwind CSS', 'HTML & CSS'],
+  },
+  {
+    name: 'Backend & APIs',
+    icon: 'backend',
+    items: ['Node.js', 'Python', 'Express', 'FastAPI', 'REST & GraphQL'],
+  },
+  {
+    name: 'Bases de Datos & Cloud',
+    icon: 'data',
+    items: ['PostgreSQL', 'MySQL', 'Docker', 'Google Cloud', 'Cloudflare', 'AWS'],
+  },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <!-- ═════════════ HERO ═════════════ -->
+  <section class="hero-glow">
+    <div class="container-page section-space hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Ingeniero de Sistemas · Desarrollador de software</p>
+        <h1 class="mt-5 text-4xl md:text-5xl lg:text-[3.4rem]">
+          David Ali Caballero Pérez
+        </h1>
+        <p class="hero-lead mt-6 text-lg md:text-xl" style="color: var(--text-primary);">
+          Construyo software sólido como una fortaleza: backends escalables, bases de datos
+          confiables y automatizaciones con IA que resuelven problemas reales.
+        </p>
+        <p class="mt-4" style="color: var(--text-muted);">
+          Diseño sistemas que se leen bien, escalan sin sobresaltos y se mantienen con calma.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-4">
+          <a href="#proyectos" class="btn btn-primary">Ver proyectos</a>
+          <a
+            href="/cv-david-caballero.pdf"
+            download="CV-David-Caballero.pdf"
+            data-astro-reload
+            class="btn btn-cv"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <path d="M14 2v6h6"></path>
+              <path d="M12 18v-6"></path>
+              <path d="M9.5 15.5 12 18l2.5-2.5"></path>
+            </svg>
+            <span>Descargar CV</span>
+          </a>
+          <a href="#contacto" class="btn btn-ghost">Contactar</a>
+        </div>
+      </div>
+
+      <!-- Marco arquitectónico: arco ojival con doble borde dorado -->
+      <div class="arch-wrap" aria-hidden="true">
+        <div class="arch">
+          <svg class="arch-svg" viewBox="0 0 300 400" fill="none" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="arch-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="var(--bg-elevated)"></stop>
+                <stop offset="1" stop-color="var(--bg-surface)"></stop>
+              </linearGradient>
+            </defs>
+            <!-- Arco exterior -->
+            <path
+              d="M6 396 V190 C6 112 76 52 150 6 C224 52 294 112 294 190 V396"
+              stroke="var(--accent-gold)"
+              stroke-width="1"
+              vector-effect="non-scaling-stroke"></path>
+            <!-- Arco interior -->
+            <path
+              d="M18 396 V192 C18 120 82 64 150 22 C218 64 282 120 282 192 V396 Z"
+              fill="url(#arch-fill)"
+              stroke="var(--accent-gold)"
+              stroke-width="1"
+              opacity="0.9"
+              vector-effect="non-scaling-stroke"></path>
+            <!-- Clave del arco -->
+            <path d="M150 34 L156 42 L150 50 L144 42 Z" fill="var(--accent-gold)"></path>
+            <!-- Zócalo -->
+            <path d="M0 396 H300" stroke="var(--accent-gold)" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+          </svg>
+          <div class="arch-content">
+            <HeraldicShield size={104} monogram="DC" title="Escudo de David Caballero" />
+            <p class="font-medieval arch-caption">Ingeniero de Sistemas</p>
+            <p class="font-mono arch-sub">&lt;código · arquitectura · datos /&gt;</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <SectionDivider />
+
+  <!-- ═════════════ PROYECTOS ═════════════ -->
+  <section id="proyectos" class="container-page section-space">
+    <header class="section-head">
+      <p class="eyebrow">Obra selecta</p>
+      <h2 class="reveal-manuscript mt-3 text-3xl md:text-4xl">Proyectos destacados</h2>
+      <p class="mt-4" style="color: var(--text-muted);">
+        Tres casos de ingeniería: arquitectura backend, bases de datos y automatización con IA.
+      </p>
+    </header>
+
+    <div class={featuredGridClass}>
+      {
+        projects.map((p, i) => {
+          const { coverImage, coverAlt, mediaCount } = getProjectCardMedia(p.data);
+
+          return (
+            <ProjectCard
+              index={i}
+              slug={p.id}
+              titulo={p.data.titulo}
+              categoria={p.data.category}
+              resumen={p.data.resumen}
+              stack={p.data.stack}
+              image={coverImage}
+              imageAlt={coverAlt}
+              mediaCount={mediaCount}
+              repoUrl={p.data.repoUrl}
+              demoUrl={p.data.demoUrl}
+            />
+          );
+        })
+      }
+    </div>
+
+    <div class="mt-12 flex justify-center">
+      <a href="/proyectos" class="btn btn-archive">
+        <span>Explorar archivo completo de proyectos</span>
+        <span class="archive-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <SectionDivider />
+
+  <!-- ═════════════ STACK ═════════════ -->
+  <section id="stack" class="container-page section-space">
+    <header class="section-head">
+      <p class="eyebrow">Arsenal</p>
+      <h2 class="reveal-manuscript mt-3 text-3xl md:text-4xl">Stack tecnológico</h2>
+      <p class="mt-4" style="color: var(--text-muted);">
+        Herramientas que uso a diario, agrupadas por el territorio que defienden.
+      </p>
+    </header>
+
+    <div class="mt-12 grid gap-10 md:grid-cols-3">
+      {
+        stack.map((group, i) => (
+          <div class="reveal-stone" style={`--stagger-index: ${i};`}>
+            <div class="flex items-center gap-4">
+              <StackShield size={48}>
+                {group.icon === 'frontend' && <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />}
+                {group.icon === 'backend' && (
+                  <>
+                    <rect x="3" y="3" width="18" height="7" rx="1" />
+                    <rect x="3" y="14" width="18" height="7" rx="1" />
+                    <path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6" />
+                  </>
+                )}
+                {group.icon === 'data' && (
+                  <>
+                    <ellipse cx="12" cy="5.5" rx="8" ry="3" />
+                    <path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+                  </>
+                )}
+              </StackShield>
+              <h3 class="text-lg">{group.name}</h3>
+            </div>
+            <ul class="mt-6 flex flex-wrap gap-2">
+              {group.items.map((i) => (
+                <li class="tag">{i}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <SectionDivider />
+
+  <!-- ═════════════ FORMACIÓN & CERTIFICACIONES ═════════════ -->
+  <section id="certificaciones" class="container-page section-space">
+    <header class:list={['section-head', isSingleCertification && 'section-head-centered']}>
+      <p class="eyebrow">Acreditaciones</p>
+      <h2 class="reveal-manuscript mt-3 text-3xl md:text-4xl">Formación &amp; Certificaciones</h2>
+      <p class="mt-4" style="color: var(--text-muted);">
+        Credenciales técnicas verificables que respaldan mi base en redes, infraestructura y software.
+      </p>
+    </header>
+
+    <div class={certificationsLayoutClass}>
+      {
+        certifications.map((cert, i) => (
+          <CertificationCard
+            index={i}
+            title={cert.data.title}
+            issuer={cert.data.issuer}
+            date={cert.data.date}
+            category={cert.data.category}
+            highlights={cert.data.highlights}
+            credentialUrl={cert.data.credentialUrl}
+            badgeImage={cert.data.badgeImage}
+          />
+        ))
+      }
+    </div>
+  </section>
+
+  <SectionDivider />
+
+  <!-- ═════════════ CONTACTO ═════════════ -->
+  <section id="contacto" class="container-page section-space">
+    <div class="contact">
+      <p class="eyebrow">Correspondencia</p>
+      <h2 class="reveal-manuscript mt-3 text-3xl md:text-4xl">¿Construimos algo sólido?</h2>
+      <p class="mt-4 mx-auto" style="color: var(--text-muted);">
+        Estoy abierto a oportunidades, proyectos y colaboraciones. Escríbeme y respondo pronto.
+      </p>
+
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+        <button type="button" class="btn btn-primary" data-copy={EMAIL}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="1"></rect>
+            <path d="M5 15V5a1 1 0 0 1 1-1h10"></path>
+          </svg>
+          <span data-copy-label>Copiar correo</span>
+        </button>
+        <a href={GITHUB_URL} class="btn btn-ghost" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href={LINKEDIN_URL} class="btn btn-ghost" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+      <p class="font-mono mt-5 mx-auto" style="color: var(--text-muted);">{EMAIL}</p>
+      <div class="mt-3">
+        <a
+          href="/cv-david-caballero.pdf"
+          download="CV-David-Caballero.pdf"
+          data-astro-reload
+          class="cv-link font-mono"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6"></path>
+            <path d="M12 18v-6"></path>
+            <path d="M9.5 15.5 12 18l2.5-2.5"></path>
+          </svg>
+          <span>Descargar hoja de vida (PDF)</span>
+        </a>
+      </div>
+      <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-grid {
+    display: grid;
+    gap: 3.5rem;
+    align-items: center;
+  }
+  @media (min-width: 768px) {
+    .hero-grid {
+      grid-template-columns: 1.25fr 1fr;
+      gap: 4rem;
+    }
+  }
+  .hero-lead {
+    max-width: 34rem;
+    line-height: 1.55;
+  }
+
+  .section-head {
+    max-width: 40rem;
+  }
+  .section-head-centered {
+    margin-inline: auto;
+    text-align: center;
+  }
+  .section-head-centered p {
+    margin-inline: auto;
+  }
+
+  .btn-archive {
+    background: transparent;
+    color: var(--text-primary);
+    border-color: var(--accent-gold);
+  }
+  .btn-archive:hover,
+  .btn-archive:focus-visible {
+    background-color: var(--bg-elevated);
+    color: var(--accent-gold-text);
+  }
+  :global(html.dark) .btn-archive:hover,
+  :global(html.dark) .btn-archive:focus-visible {
+    background-color: var(--bg-elevated);
+    background-image: radial-gradient(
+      circle at 50% 0%,
+      rgba(229, 184, 75, 0.14) 0%,
+      rgba(30, 27, 34, 0) 75%
+    );
+    color: var(--accent-gold);
+    box-shadow: 0 0 18px rgba(229, 184, 75, 0.12);
+  }
+  .archive-arrow {
+    display: inline-block;
+    transition: transform 250ms ease;
+  }
+  .btn-archive:hover .archive-arrow,
+  .btn-archive:focus-visible .archive-arrow {
+    transform: translateX(4px);
+  }
+
+  /* Arco ojival */
+  .arch-wrap {
+    display: flex;
+    justify-content: center;
+  }
+  .arch {
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 3 / 4;
+  }
+  .arch-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .arch-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding-top: 2.5rem;
+    text-align: center;
+  }
+  .arch-caption {
+    font-size: 0.95rem;
+    letter-spacing: 0.1em;
+    color: var(--text-primary);
+    margin-top: 0.75rem;
+  }
+  .arch-sub {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .contact {
+    text-align: center;
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+  .contact p {
+    margin-inline: auto;
+  }
+  .cv-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 0.125rem;
+    transition:
+      color 250ms ease,
+      border-color 250ms ease;
+  }
+  .cv-link:hover {
+    color: var(--accent-gold-text);
+    border-bottom-color: var(--accent-gold);
+  }
+</style>
+
+<script>
+  const initCopyButtons = () => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-copy]');
+    const status = document.querySelector<HTMLElement>('[data-copy-status]');
+
+    buttons.forEach((btn) => {
+      if (btn.dataset.copyBound === 'true') return;
+      btn.dataset.copyBound = 'true';
+
+      const label = btn.querySelector<HTMLElement>('[data-copy-label]');
+      const original = label?.textContent ?? '';
+      btn.addEventListener('click', async () => {
+        const value = btn.dataset.copy ?? '';
+        try {
+          await navigator.clipboard.writeText(value);
+          if (label) label.textContent = '¡Correo copiado!';
+          if (status) status.textContent = 'Correo copiado al portapapeles';
+        } catch {
+          if (label) label.textContent = 'Copia manual: ' + value;
+        }
+        setTimeout(() => {
+          if (label) label.textContent = original;
+        }, 2200);
+      });
+    });
+  };
+
+  initCopyButtons();
+  document.addEventListener('astro:page-load', initCopyButtons);
+</script>

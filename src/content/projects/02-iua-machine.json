@@ -1,0 +1,49 @@
+{
+  "titulo": "IUA Machine — Gestión Masiva y Automatización de IUAs",
+  "category": "Automatización & IA",
+  "resumen": "Aplicación de escritorio de alto rendimiento para la administración, auditoría y reserva masiva de Identificadores Únicos de Activos (IUA) del sector eléctrico, optimizada para procesar millones de registros en segundos.",
+  "problema": "La administración de los Identificadores Únicos de Activos (IUA) presentaba severos cuellos de botella al realizarse mediante planillas locales en formato XLSX. Esto ralentizaba las consultas masivas, dificultaba la sincronización entre múltiples reportes regulatorios (CREG) y provocaba la pérdida de trazabilidad o subutilización de códigos disponibles por falta de control centralizado.",
+  "solucion": "Desarrollé una aplicación de escritorio en Python y PyQt5 respaldada por un motor de procesamiento vectorizado (Pandas/NumPy) y persistencia en formato Apache Parquet. El sistema automatiza la generación secuencial en Base36, sincroniza estados históricos multi-formato (INVA, BRA0, BRAFO), realiza consultas y reservas masivas sin bloquear la interfaz gráfica, e incorpora control de acceso administrativo y sistema de historial (Undo/Redo).",
+  "decisiones": [
+    "Reemplazo de XLSX por Apache Parquet como capa de persistencia local para reducir drásticamente los tiempos de lectura/escritura y el consumo de memoria al consultar millones de registros.",
+    "Procesamiento vectorizado con Pandas y NumPy combinado con ejecución asíncrona (asyncio/QThread) para realizar auditorías y reservas masivas sin congelar el hilo principal de PyQt5.",
+    "Implementación de un sistema de historial en memoria (Undo/Redo) y bloqueo administrativo por inactividad para garantizar la integridad de los consecutivos Base36 ante errores operativos."
+  ],
+  "stack": [
+    "Python",
+    "PyQt5",
+    "Pandas",
+    "NumPy",
+    "Apache Parquet",
+    "OpenPyXL"
+  ],
+  "media": [
+    {
+      "type": "image",
+      "src": "../../assets/projects/02-iua-machine/01-global.png",
+      "alt": "Vista de tabla global con todos los IUAs"
+    },
+    {
+      "type": "image",
+      "src": "../../assets/projects/02-iua-machine/02-generacion.png",
+      "alt":"Generación de IUAs"
+    },
+    {
+      "type": "image",
+      "src": "../../assets/projects/02-iua-machine/03-sincronizacion.png",
+      "alt":"Sincronización de IUAs"
+    },
+    {
+      "type": "image",
+      "src": "../../assets/projects/02-iua-machine/04-temas.png",
+      "alt":"Temas de la aplicación"
+    },
+    {
+      "type": "image",
+      "src": "../../assets/projects/02-iua-machine/05-copiar.png",
+      "alt":"Copiar informacion de IUAs"
+    }
+  ],
+  "repoUrl": "https://github.com/PhoenixWhite03/IUA-Machine",
+  "featured": true
+}

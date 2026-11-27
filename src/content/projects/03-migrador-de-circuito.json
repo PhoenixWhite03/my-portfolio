@@ -1,0 +1,24 @@
+{
+  "titulo": "Automatizador para Transferencia de Activos entre Circuitos",
+  "category": "Automatización & IA",
+  "resumen": "Aplicación web local diseñada para coordinar y agilizar la reasignación técnica de elementos de red entre alimentadores eléctricos, automatizando la generación de archivos .dat, scripts SQL corporativos y notificaciones diferidas por correo institucional.",
+  "problema": "La reasignación técnica de elementos de red (apoyos, tramos, transformadores y protecciones) entre distintos alimentadores dependía de la lectura manual de planillas Excel, la confección artesanal de scripts SQL y el envío manual de reportes. Esto incrementaba los tiempos de respuesta operativos y exponía la base de datos corporativa a errores humanos.",
+  "solucion": "Diseñé una aplicación especializada con backend asíncrono en FastAPI y frontend interactivo en Tailwind CSS. El sistema procesa solicitudes multi-hoja desde Excel, valida parámetros operacionales mediante una matriz de reglas parametrizables (masiva, por exclusión o edición granular), genera de forma automatizada los archivos planos (.dat) y sentencias SQL UPDATE atómicas para la base de datos corporativa, y programa el envío automático de notificaciones institucionales con entrega diferida en Microsoft Outlook mediante pywin32.",
+  "decisiones": [
+    "Consolidación de múltiples atributos modificados en una única sentencia SQL UPDATE por activo para garantizar transaccionalidad atómica y reducir los tiempos de ejecución en la base de datos GIS.",
+    "Diseño de una matriz de reglas con tres estrategias (masiva, exclusión e individual) respaldada por un catálogo JSON persistente para evitar hardcodear esquemas de tablas y facilitar el mantenimiento.",
+    "Integración nativa con la API COM de Windows (pywin32) sobre plantillas .msg con programación DeferredDeliveryTime (+24h), eliminando la necesidad de exponer credenciales SMTP corporativas."
+  ],
+  "stack": [
+    "Python",
+    "FastAPI",
+    "Uvicorn",
+    "Pydantic",
+    "Tailwind CSS",
+    "JavaScript",
+    "SQL",
+    "pywin32"
+  ],
+  "repoUrl": "https://github.com/PhoenixWhite03/migrador-de-circuito",
+  "featured": true
+}

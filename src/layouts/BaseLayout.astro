@@ -1,0 +1,365 @@
+﻿---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import HeraldicShield from '../components/HeraldicShield.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'David Ali Caballero Pérez — Ingeniero de Sistemas',
+  description = 'Portafolio de David Ali Caballero Pérez, ingeniero de sistemas y desarrollador de software: arquitectura backend, bases de datos y automatización con IA.',
+} = Astro.props;
+
+const links = [
+  { href: '/proyectos', label: 'Proyectos' },
+  { href: '/#stack', label: 'Stack' },
+  { href: '/#contacto', label: 'Contacto' },
+];
+const currentPath = Astro.url.pathname;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <ClientRouter />
+
+    <!-- Evita el destello blanco y preserva el tema tras View Transitions -->
+    <script is:inline>
+      (function () {
+        var getIsDark = function () {
+          try {
+            var stored = localStorage.getItem('theme');
+            return stored
+              ? stored === 'dark'
+              : window.matchMedia('(prefers-color-scheme: dark)').matches;
+          } catch (e) {
+            return false;
+          }
+        };
+
+        var canMotion = function () {
+          return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        };
+
+        var applyTheme = function (doc) {
+          var root = (doc || document).documentElement;
+          root.classList.toggle('dark', getIsDark());
+          // Los estados ocultos de las animaciones de scroll solo existen con movimiento permitido
+          root.classList.toggle('reveal-js', canMotion());
+        };
+
+        applyTheme();
+
+        if (!window.__themeTransitionBound) {
+          window.__themeTransitionBound = true;
+          document.addEventListener('astro:before-swap', function (ev) {
+            applyTheme(ev.newDocument);
+          });
+          document.addEventListener('astro:after-swap', function () {
+            applyTheme();
+          });
+        }
+      })();
+    </script>
+
+    <!-- Tipografías: Cinzel (títulos), Inter (cuerpo), JetBrains Mono (técnico) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
+  </head>
+  <body class="min-h-screen">
+    <!-- Luz de vela ambiental (solo modo oscuro), acompaña la lectura -->
+    <div class="ambient-glow pointer-events-none -z-10" data-scroll-progress aria-hidden="true"></div>
+    <a href="#contenido" class="skip-link">Saltar al contenido</a>
+
+    <header class="site-header">
+      <nav class="container-page nav" aria-label="Navegación principal">
+        <a href="/" class="brand" aria-label="David Ali Caballero Pérez — inicio">
+          <HeraldicShield size={34} monogram="DC" />
+          <span class="brand-name font-medieval">D. A. Caballero</span>
+        </a>
+
+        <ul class="nav-links">
+          {
+            links.map((l) => {
+              const isActive = l.href === '/proyectos' && currentPath.startsWith('/proyectos');
+              return (
+                <li>
+                  <a
+                    href={l.href}
+                    class:list={['nav-link', isActive && 'is-active']}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+
+        <ThemeToggle />
+      </nav>
+      <!-- Hilo dorado de progreso de scroll -->
+      <div class="scroll-thread" data-scroll-progress aria-hidden="true">
+        <span class="scroll-thread-line"></span>
+        <span class="scroll-thread-gem"></span>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container-page footer-inner">
+        <span class="font-mono">© {year} David Ali Caballero Pérez</span>
+        <span class="font-mono">Ingeniero de Sistemas</span>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  const win = window as any;
+  const REVEAL_SELECTOR = '.reveal-manuscript, .reveal-stone, .draw-svg';
+  let progressTargets: HTMLElement[] = [];
+  let ticking = false;
+
+  const prefersReducedMotion = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const updateProgress = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    const value = p.toFixed(4);
+    progressTargets.forEach((el) => el.style.setProperty('--scroll-p', value));
+  };
+
+  const requestUpdate = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(updateProgress);
+  };
+
+  const initReveal = () => {
+    win.__revealObserver?.disconnect();
+    const els = document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR);
+
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.01, rootMargin: '0px 0px -4% 0px' },
+    );
+    els.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+        el.classList.add('is-visible');
+      } else {
+        io.observe(el);
+      }
+    });
+    win.__revealObserver = io;
+  };
+
+  const initScrollEffects = () => {
+    progressTargets = Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-progress]'));
+    if (!win.__scrollEffectsBound) {
+      win.__scrollEffectsBound = true;
+      window.addEventListener('scroll', requestUpdate, { passive: true });
+      window.addEventListener('resize', requestUpdate, { passive: true });
+    }
+    updateProgress();
+    initReveal();
+  };
+
+  document.addEventListener('astro:page-load', initScrollEffects);
+</script>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.5rem 1rem;
+    background: var(--accent-gold);
+    color: #0c0b0e;
+    transition: top 150ms ease;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg-primary) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-subtle);
+    transition:
+      background-color 250ms ease,
+      border-color 250ms ease;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    height: 4rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  .brand-name {
+    display: none;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+  }
+  @media (min-width: 640px) {
+    .brand-name {
+      display: inline;
+    }
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) {
+    .nav-links {
+      gap: 2rem;
+    }
+  }
+
+  .nav-link {
+    position: relative;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding-block: 0.25rem;
+    transition: color 250ms ease;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: var(--accent-gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 250ms ease;
+  }
+  .nav-link:hover,
+  .nav-link.is-active {
+    color: var(--text-primary);
+  }
+  .nav-link:hover::after,
+  .nav-link.is-active::after {
+    transform: scaleX(1);
+  }
+
+  /* Hilo dorado de progreso (2px) pegado al borde inferior del header */
+  .scroll-thread {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    overflow-x: clip;
+    pointer-events: none;
+    opacity: min(1, calc(var(--scroll-p, 0) * 40));
+  }
+  .scroll-thread-line {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 2px;
+    width: calc(3px + (100% - 6px) * var(--scroll-p, 0));
+    background: var(--accent-gold);
+  }
+  .scroll-thread-gem {
+    position: absolute;
+    top: -1px;
+    left: calc(1px + (100% - 6px) * var(--scroll-p, 0));
+    width: 4px;
+    height: 4px;
+    background: var(--accent-gold);
+    transform: rotate(45deg);
+  }
+
+  /* Luz focal claroscuro: solo en modo oscuro */
+  .ambient-glow {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 100vh;
+    opacity: 0;
+    background: radial-gradient(
+      ellipse 60% 45% at 50% 25%,
+      rgba(229, 184, 75, 0.06) 0%,
+      rgba(229, 184, 75, 0) 70%
+    );
+    transition: opacity 250ms ease;
+  }
+  :global(html.dark) .ambient-glow {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ambient-glow {
+      transform: translateY(calc(var(--scroll-p, 0) * 55vh));
+      will-change: transform;
+    }
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--border-subtle);
+    padding-block: 2rem;
+    color: var(--text-muted);
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+</style>

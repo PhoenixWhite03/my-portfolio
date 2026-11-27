@@ -1,0 +1,9 @@
+{
+  "title": "Networking Basics",
+  "issuer": "Cisco Networking Academy",
+  "date": "2026",
+  "category": "Redes & Infraestructura",
+  "highlights": "Fundamentos de redes, direccionamiento IPv4/IPv6, protocolos TCP/UDP, configuración de routers y laboratorios en Cisco Packet Tracer.",
+  "credentialUrl": "https://www.credly.com/badges/4c408007-1dc5-4cc1-a027-43accd29583c/public_url",
+  "badgeImage": "../../assets/badges/cisco-networking-basics.png"
+}

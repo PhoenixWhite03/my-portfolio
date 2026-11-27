@@ -1,0 +1,45 @@
+﻿---
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<div class:list={['divider', 'draw-svg', className]} style="--draw-len: 60;" role="separator" aria-hidden="true">
+  <span class="line line-left"></span>
+  <svg viewBox="0 0 64 16" width="64" height="16" fill="none" stroke="var(--accent-gold)" stroke-width="1" aria-hidden="true">
+    <!-- Rombo central -->
+    <path class="draw-path" d="M32 1 L39 8 L32 15 L25 8 Z" vector-effect="non-scaling-stroke"></path>
+    <path class="draw-fill" d="M32 5 L35 8 L32 11 L29 8 Z" fill="var(--accent-gold)" stroke="none"></path>
+    <!-- Rombos laterales -->
+    <path class="draw-fill" d="M14 5.5 L16.5 8 L14 10.5 L11.5 8 Z" fill="var(--accent-gold)" stroke="none"></path>
+    <path class="draw-fill" d="M50 5.5 L52.5 8 L50 10.5 L47.5 8 Z" fill="var(--accent-gold)" stroke="none"></path>
+    <!-- Zarcillos -->
+    <path class="draw-path" d="M24 8 H17 M40 8 H47" vector-effect="non-scaling-stroke"></path>
+  </svg>
+  <span class="line line-right"></span>
+</div>
+
+<style>
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+  .line {
+    flex: 1;
+    height: 1px;
+  }
+  .line-left {
+    background: linear-gradient(to right, transparent, var(--accent-gold));
+  }
+  .line-right {
+    background: linear-gradient(to left, transparent, var(--accent-gold));
+  }
+  svg {
+    flex: none;
+  }
+</style>

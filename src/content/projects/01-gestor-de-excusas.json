@@ -1,0 +1,25 @@
+{
+  "titulo": "Módulo de Radicación y Seguimiento de Excusas Escolares — IED La Victoria",
+  "category": "Desarrollo Web",
+  "resumen": "Aplicación web SPA desarrollada en equipo con React 19, Node.js/Express y MySQL para gestionar la radicación, trazabilidad cronológica y confidencialidad documental de inasistencias escolares bajo reglas de auditoría inmutable.",
+  "problema": "La gestión de inasistencias escolares dependía de procesos manuales sin trazabilidad histórica ni controles sobre solapamientos de fechas, exponiendo soportes médicos sensibles a accesos no autorizados y dificultando el seguimiento continuo entre acudientes, docentes y coordinación académica.",
+  "solucion": "Participé en el diseño y desarrollo de una plataforma web desacoplada con frontend en React 19 (Vite y Tailwind CSS), API REST en Node.js/Express y base de datos relacional MySQL (bdiedlavictoria). El sistema automatiza la radicación con consecutivos únicos (RAD-YYYY-XXXXX), valida solapamientos de calendario, protege soportes médicos confidenciales mediante almacenamiento privado y control de acceso basado en roles (RBAC), registra bitácoras cronológicas de seguimiento y exporta reportes consolidados para coordinación.",
+  "decisiones": [
+    "Almacenamiento desacoplado de anexos mediante Multer fuera del webroot con renombrado por hash criptográfico y streaming autenticado por JWT, restringiendo la descarga de soportes médicos sensibles (es_restringido) exclusivamente a Coordinación y al estudiante autor.",
+    "Modelo de auditoría inmutable sin borrado físico: las excusas nacen radicadas y las correcciones operan mediante transición controlada a estado Anulada (con ventana de 15 minutos para estudiantes y registro obligatorio en G1-seguimiento), preservando la integridad estadística y el historial del estudiante.",
+    "Implementación de una suite de pruebas automatizadas en el backend (test-suite.js) para validar reglas críticas de negocio como detección de solapamiento de fechas, límites de carga multi-archivo (hasta 5 archivos / 30 MB) y permisos RBAC, complementada con documentación técnica en Mintlify."
+  ],
+  "stack": [
+    "React 19",
+    "Vite",
+    "Tailwind CSS",
+    "Node.js",
+    "Express",
+    "MySQL",
+    "JWT",
+    "Multer",
+    "Mintlify"
+  ],
+  "repoUrl": "https://github.com/JarySandoval/gestion_excusas",
+  "featured": true
+}

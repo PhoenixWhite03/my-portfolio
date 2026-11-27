@@ -1,0 +1,223 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import FiligreeCard from './FiligreeCard.astro';
+
+interface Props {
+  title: string;
+  issuer: string;
+  date: string;
+  category?: string;
+  highlights?: string;
+  credentialUrl?: string;
+  badgeImage?: ImageMetadata;
+  index?: number;
+}
+
+const {
+  title,
+  issuer,
+  date,
+  category,
+  highlights,
+  credentialUrl,
+  badgeImage,
+  index = 0,
+} = Astro.props;
+---
+
+<FiligreeCard class="cert-card" stagger={index}>
+  <article class="flex h-full flex-col gap-5 sm:flex-row sm:items-start">
+    <!-- Medallón heráldico para insignia oficial o sello dorado de respaldo -->
+    <div class="cert-medallion relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full">
+      {
+        badgeImage ? (
+          <Image
+            src={badgeImage}
+            alt={`Insignia oficial de ${title} — ${issuer}`}
+            widths={[64, 128]}
+            sizes="64px"
+            class="h-full w-full rounded-full object-contain p-1.5"
+          />
+        ) : (
+          <svg
+            viewBox="0 0 40 40"
+            width="36"
+            height="36"
+            fill="none"
+            stroke="var(--accent-gold)"
+            stroke-width="1.15"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            class="cert-seal"
+          >
+            <!-- Contorno exterior del blasón -->
+            <path
+              d="M20 5 L31.5 9.2 V20 C31.5 27.6 26.5 32.6 20 35.2 C13.5 32.6 8.5 27.6 8.5 20 V9.2 Z"
+              vector-effect="non-scaling-stroke"
+            />
+            <!-- Contorno interior fino -->
+            <path
+              d="M20 8.2 L28.6 11.4 V20 C28.6 25.8 24.8 29.7 20 31.8 C15.2 29.7 11.4 25.8 11.4 20 V11.4 Z"
+              opacity="0.5"
+              vector-effect="non-scaling-stroke"
+            />
+            <!-- Estrella heráldica de cuatro puntas -->
+            <path
+              d="M20 13.5 L21.6 18.4 L26.5 20 L21.6 21.6 L20 26.5 L18.4 21.6 L13.5 20 L18.4 18.4 Z"
+              fill="var(--accent-gold)"
+              stroke="none"
+              opacity="0.9"
+            />
+          </svg>
+        )
+      }
+    </div>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      {category && <p class="cert-category font-mono">{category}</p>}
+
+      <h3 class="mt-1.5 text-xl" style="color: var(--text-primary);">
+        {title}
+      </h3>
+
+      <p class="cert-meta font-mono mt-1.5">
+        <span>{issuer}</span>
+        <span class="cert-dot" aria-hidden="true">·</span>
+        <time>{date}</time>
+      </p>
+
+      {
+        highlights && (
+          <p class="mt-3.5 text-sm leading-relaxed" style="color: var(--text-muted);">
+            {highlights}
+          </p>
+        )
+      }
+
+      {
+        credentialUrl && (
+          <div class="mt-5 pt-1">
+            <a
+              href={credentialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cert-link font-mono"
+            >
+              <span>Verificar credencial</span>
+              <span class="cert-link-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        )
+      }
+    </div>
+  </article>
+</FiligreeCard>
+
+<style>
+  .cert-medallion {
+    border: 1px solid var(--accent-gold);
+    background: var(--bg-elevated);
+    transition:
+      border-color 250ms ease,
+      background-color 250ms ease,
+      box-shadow 250ms ease;
+  }
+
+  .cert-medallion::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--accent-gold) 30%, transparent);
+    pointer-events: none;
+  }
+
+  :global(html.dark) .cert-medallion {
+    background:
+      radial-gradient(circle at 50% 35%, rgba(229, 184, 75, 0.12) 0%, rgba(30, 27, 34, 0) 72%),
+      var(--bg-elevated);
+  }
+
+  :global(html.dark .cert-card:hover) .cert-medallion,
+  :global(html.dark .cert-card:focus-within) .cert-medallion {
+    box-shadow: 0 0 18px rgba(229, 184, 75, 0.16);
+  }
+
+  .cert-seal {
+    transition: transform 250ms ease;
+  }
+
+  :global(.cert-card:hover) .cert-seal {
+    transform: scale(1.04);
+  }
+
+  .cert-category {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-gold-text);
+  }
+
+  .cert-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  .cert-dot {
+    color: var(--accent-gold);
+  }
+
+  .cert-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    font-size: 13px;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    color: var(--text-primary);
+    text-decoration: none;
+    border: 1px solid color-mix(in srgb, var(--accent-gold) 65%, var(--border-subtle));
+    background: transparent;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease,
+      border-color 250ms ease,
+      box-shadow 250ms ease;
+  }
+
+  .cert-link-arrow {
+    color: var(--accent-gold-text);
+    transition: transform 250ms ease;
+  }
+
+  .cert-link:hover,
+  .cert-link:focus-visible {
+    background-color: var(--bg-elevated);
+    border-color: var(--accent-gold);
+    color: var(--accent-gold-text);
+  }
+
+  .cert-link:hover .cert-link-arrow,
+  .cert-link:focus-visible .cert-link-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  :global(html.dark) .cert-link:hover,
+  :global(html.dark) .cert-link:focus-visible {
+    background-color: var(--bg-elevated);
+    background-image: radial-gradient(
+      circle at 50% 0%,
+      rgba(229, 184, 75, 0.14) 0%,
+      rgba(30, 27, 34, 0) 75%
+    );
+    color: var(--accent-gold);
+    box-shadow: 0 0 14px rgba(229, 184, 75, 0.12);
+  }
+</style>

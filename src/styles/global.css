@@ -1,0 +1,307 @@
+﻿@import "tailwindcss";
+
+/* Modo oscuro controlado por la clase `dark` en <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 
+  Tokens Modo Claro: Alabastro y Pan de Oro
+*/   
+:root {
+  --bg-primary: #faf8f5;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f3efe6;
+  --text-primary: #1a1817;
+  --text-muted: #5c564e;
+  --accent-gold: #b8860b;
+  --accent-gold-text: #9a6f08; /* oro con contraste AA para texto pequeÃ±o */
+  --border-subtle: #e6e0d4;
+  --glow-effect: none;
+  --card-hover-glow: none;
+  --filigree-opacity: 0.45;
+  --filigree-opacity-hover: 1;
+  color-scheme: light;
+}
+
+/*
+  Tokens Modo Oscuro: Claroscuro / Tenebrismo
+*/
+html.dark {
+  --bg-primary: #0c0b0e;
+  --bg-surface: #151318;
+  --bg-elevated: #1e1b22;
+  --text-primary: #f3efe6;
+  --text-muted: #9e9689;
+  --accent-gold: #e5b84b;
+  --accent-gold-text: #e5b84b;
+  --border-subtle: #2a241d;
+  --glow-effect: radial-gradient(
+    circle at 50% 0%,
+    rgba(229, 184, 75, 0.08) 0%,
+    rgba(12, 11, 14, 0) 65%
+  );
+  --card-hover-glow: radial-gradient(
+    circle at 50% 0%,
+    rgba(229, 184, 75, 0.06) 0%,
+    rgba(21, 19, 24, 0) 70%
+  );
+  --filigree-opacity: 0.4;
+  --filigree-opacity-hover: 1;
+  color-scheme: dark;
+}
+
+/* Exponer tokens a Tailwind (bg-primary, text-muted, border-subtle, ...) */
+@theme inline {
+  --color-primary: var(--bg-primary);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-muted);
+  --color-gold: var(--accent-gold);
+  --color-gold-text: var(--accent-gold-text);
+  --color-subtle: var(--border-subtle);
+
+  --font-medieval: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+}
+
+/*
+  Base
+*/
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Transición suave entre modos (250ms) */
+body,
+.theme-transition {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease;
+}
+
+h1,
+h2,
+h3,
+.font-medieval {
+  font-family: var(--font-medieval);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+p {
+  max-width: 65ch;
+}
+
+.font-mono,
+code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+::selection {
+  background: var(--accent-gold);
+  color: var(--bg-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 3px;
+}
+
+/*
+  Utilidades del sistema
+*/
+.hero-glow {
+  background-image: var(--glow-effect);
+}
+
+.container-page {
+  width: 100%;
+  max-width: 64rem; /* 1024px */
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+@media (min-width: 768px) {
+  .container-page {
+    padding-inline: 3rem;
+  }
+}
+
+.section-space {
+  padding-block: 5rem;
+}
+@media (min-width: 768px) {
+  .section-space {
+    padding-block: 7rem;
+  }
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-gold-text);
+}
+
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-medieval);
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--accent-gold);
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease;
+  cursor: pointer;
+}
+.btn-primary {
+  background: var(--accent-gold);
+  color: #0c0b0e;
+}
+html:not(.dark) .btn-primary {
+  background: #9a6f08;
+  border-color: #9a6f08;
+  color: #ffffff;
+}
+.btn-primary:hover {
+  background: transparent;
+  color: var(--accent-gold-text);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text-primary);
+}
+.btn-ghost:hover {
+  background: var(--bg-elevated);
+  color: var(--accent-gold-text);
+}
+.btn-cv {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--accent-gold);
+}
+.btn-cv:hover {
+  background-color: var(--bg-elevated);
+  color: var(--accent-gold-text);
+}
+html.dark .btn-cv:hover {
+  background-color: var(--bg-elevated);
+  background-image: radial-gradient(
+    circle at 50% 0%,
+    rgba(229, 184, 75, 0.14) 0%,
+    rgba(30, 27, 34, 0) 75%
+  );
+  color: var(--accent-gold);
+}
+
+/* Etiquetas de stack */
+.tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  padding: 0.4rem 0.6rem;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Transiciones editoriales entre vistas (View Transitions) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+
+/*
+  Animaciones de scroll neo-medievales
+  (solo con movimiento permitido; si no, todo es estÃ¡tico y visible)
+*/
+@media (prefers-reduced-motion: no-preference) {
+  /* Revelado tipo manuscrito iluminado (h2) */
+  html.reveal-js .reveal-manuscript {
+    clip-path: inset(0 0 96% 0);
+    opacity: 0;
+    transition:
+      clip-path 650ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 420ms ease;
+  }
+  html.reveal-js .reveal-manuscript.is-visible {
+    clip-path: inset(0 0 0% 0);
+    opacity: 1;
+  }
+
+  /* Asentamiento arquitectónico escalonado */
+  html.reveal-js .reveal-stone {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger-index, 0) * 70ms),
+      transform 600ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger-index, 0) * 70ms),
+      border-color 250ms ease,
+      background-color 250ms ease;
+  }
+  html.reveal-js .reveal-stone.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Bordado: el trazo dorado se dibuja sobre el lienzo */
+  html.reveal-js .draw-svg .draw-path {
+    stroke-dasharray: var(--draw-len, 60);
+    stroke-dashoffset: var(--draw-len, 60);
+    transition: stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1) 100ms;
+  }
+  html.reveal-js .draw-svg.is-visible .draw-path {
+    stroke-dashoffset: 0;
+  }
+  /* Rellenos (rombos, monograma) aparecen al terminar el trazo */
+  html.reveal-js .draw-svg .draw-fill {
+    opacity: 0;
+    transition: opacity 500ms ease 700ms;
+  }
+  html.reveal-js .draw-svg.is-visible .draw-fill {
+    opacity: 1;
+  }
+}

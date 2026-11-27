@@ -1,0 +1,26 @@
+---
+// Escudo contenedor para los iconos de categoría del stack.
+// El icono (SVG 24x24 con trazo) se pasa por el slot.
+interface Props {
+  size?: number;
+}
+const { size = 56 } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 48 56"
+  width={size}
+  height={Math.round(size * (56 / 48))}
+  fill="none"
+  stroke="var(--accent-gold)"
+  stroke-width="1"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+  aria-hidden="true"
+>
+  <path d="M24 2 L44 8 V28 C44 40 35 49 24 54 C13 49 4 40 4 28 V8 Z" vector-effect="non-scaling-stroke"></path>
+  <path d="M24 6.5 L40 11.2 V28 C40 37.6 33 45 24 49.4 C15 45 8 37.6 8 28 V11.2 Z" opacity="0.5" vector-effect="non-scaling-stroke"></path>
+  <g transform="translate(12 14)" stroke-width="1.4">
+    <slot />
+  </g>
+</svg>

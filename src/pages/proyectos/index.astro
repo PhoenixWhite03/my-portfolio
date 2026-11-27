@@ -1,0 +1,433 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FiligreeCard from '../../components/FiligreeCard.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import SectionDivider from '../../components/SectionDivider.astro';
+import { PROJECT_CATEGORIES, getProjectCardMedia } from '../../lib/projects';
+
+const allProjects = (await getCollection('projects')).sort((a, b) =>
+  a.id.localeCompare(b.id),
+);
+
+const totalCount = allProjects.length;
+const totalLabel = String(totalCount).padStart(2, '0');
+const worksNoun = totalCount === 1 ? 'obra' : 'obras';
+
+const filterTabs = [
+  { id: 'all', label: 'Todos' },
+  ...PROJECT_CATEGORIES.map((category) => ({ id: category, label: category })),
+];
+---
+
+<BaseLayout
+  title="Archivo de Proyectos — David Ali Caballero Pérez"
+  description="Catálogo completo de proyectos de ingeniería de software: desarrollo web, backend y datos, automatización con IA y herramientas de sistemas."
+>
+  <section class="hero-glow">
+    <div class="container-page pt-12 pb-20 md:pt-16 md:pb-28" data-project-archive>
+      <a href="/" class="back-link">
+        <span aria-hidden="true">←</span>
+        <span>Volver al inicio</span>
+      </a>
+
+      <!-- ═════════════ ENCABEZADO EDITORIAL ═════════════ -->
+      <header class="archive-head mt-8">
+        <div>
+          <p class="eyebrow">Catálogo completo</p>
+          <h1 class="mt-3 text-3xl md:text-4xl lg:text-[2.75rem]">
+            Archivo de Proyectos
+          </h1>
+          <p class="mt-4 text-base md:text-lg leading-relaxed" style="color: var(--text-muted);">
+            Todas las obras documentadas de arquitectura, datos, automatización y herramientas de
+            ingeniería.
+          </p>
+        </div>
+
+        <p
+          class="archive-counter font-mono"
+          data-archive-count
+          data-total={totalCount}
+        >
+          <span class="counter-gem" aria-hidden="true"></span>
+          <span data-archive-count-text>{totalLabel} {worksNoun} en archivo</span>
+        </p>
+      </header>
+
+      <!-- ═════════════ BARRA DE FILTROS EN ORDEN FIJO ═════════════ -->
+      <div
+        class="filter-bar mt-10"
+        role="group"
+        aria-label="Filtrar proyectos por categoría"
+      >
+        {
+          filterTabs.map((tab, index) => (
+            <button
+              type="button"
+              class:list={['filter-tab', index === 0 && 'is-active']}
+              data-filter-btn={tab.id}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+            >
+              {tab.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- ═════════════ CUADRÍCULA DE OBRAS ═════════════ -->
+      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-archive-grid>
+        {
+          allProjects.map((p, i) => {
+            const { coverImage, coverAlt, mediaCount } = getProjectCardMedia(p.data);
+
+            return (
+              <div
+                class="archive-item"
+                data-project-item
+                data-category={p.data.category}
+              >
+                <ProjectCard
+                  index={i}
+                  slug={p.id}
+                  titulo={p.data.titulo}
+                  categoria={p.data.category}
+                  resumen={p.data.resumen}
+                  stack={p.data.stack}
+                  image={coverImage}
+                  imageAlt={coverAlt}
+                  mediaCount={mediaCount}
+                  repoUrl={p.data.repoUrl}
+                  demoUrl={p.data.demoUrl}
+                />
+              </div>
+            );
+          })
+        }
+      </div>
+
+      <!-- ═════════════ ESTADO VACÍO PARA CATEGORÍAS SIN OBRAS ═════════════ -->
+      <div class="mt-10" data-archive-empty hidden>
+        <FiligreeCard class="empty-card">
+          <div class="empty-inner">
+            <span class="empty-gem" aria-hidden="true"></span>
+            <p class="font-medieval text-lg" style="color: var(--text-primary);">
+              Sin obras registradas en esta categoría
+            </p>
+            <p class="mt-2 text-sm" style="color: var(--text-muted);" data-archive-empty-copy>
+              Aún no hay proyectos publicados bajo esta etiqueta.
+            </p>
+            <button type="button" class="btn btn-ghost mt-6" data-filter-reset>
+              Ver todos los proyectos
+            </button>
+          </div>
+        </FiligreeCard>
+      </div>
+
+      <p class="sr-only" role="status" aria-live="polite" data-archive-status></p>
+
+      <SectionDivider class="mt-16" />
+
+      <div class="mt-10 flex justify-center">
+        <a href="/" class="btn btn-ghost">
+          <span aria-hidden="true">←</span>
+          <span>Volver a la portada</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const initProjectArchive = () => {
+    const root = document.querySelector<HTMLElement>('[data-project-archive]');
+    if (!root || root.dataset.archiveBound === 'true') return;
+    root.dataset.archiveBound = 'true';
+
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-project-item]'));
+    const countWrap = root.querySelector<HTMLElement>('[data-archive-count]');
+    const countText = root.querySelector<HTMLElement>('[data-archive-count-text]');
+    const emptyBox = root.querySelector<HTMLElement>('[data-archive-empty]');
+    const emptyCopy = root.querySelector<HTMLElement>('[data-archive-empty-copy]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-filter-reset]');
+    const statusEl = root.querySelector<HTMLElement>('[data-archive-status]');
+
+    const total = Number(countWrap?.dataset.total ?? items.length);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const prefersReducedMotion = () =>
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const applyFilter = (category: string, animate = true) => {
+      buttons.forEach((btn) => {
+        const isSelected = btn.dataset.filterBtn === category;
+        btn.classList.toggle('is-active', isSelected);
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+
+      let visibleCount = 0;
+
+      items.forEach((item) => {
+        const matches = category === 'all' || item.dataset.category === category;
+        item.hidden = !matches;
+
+        if (matches) {
+          visibleCount += 1;
+          // Garantiza visibilidad inmediata si la tarjeta estaba pendiente de IntersectionObserver
+          item.querySelectorAll<HTMLElement>('.reveal-stone').forEach((el) => {
+            el.classList.add('is-visible');
+          });
+
+          if (animate && !prefersReducedMotion()) {
+            item.classList.remove('is-entering');
+            void item.offsetWidth;
+            item.style.setProperty('--enter-index', String(visibleCount - 1));
+            item.classList.add('is-entering');
+          } else {
+            item.classList.remove('is-entering');
+          }
+        } else {
+          item.classList.remove('is-entering');
+        }
+      });
+
+      if (emptyBox) {
+        emptyBox.hidden = visibleCount > 0;
+        if (visibleCount === 0) {
+          emptyBox.querySelectorAll<HTMLElement>('.reveal-stone').forEach((el) => {
+            el.classList.add('is-visible');
+          });
+          if (emptyCopy) {
+            emptyCopy.textContent = `Aún no hay proyectos publicados bajo «${category}».`;
+          }
+        }
+      }
+
+      if (countText) {
+        if (category === 'all') {
+          const noun = total === 1 ? 'obra' : 'obras';
+          countText.textContent = `${pad(total)} ${noun} en archivo`;
+        } else {
+          countText.textContent = `${pad(visibleCount)} de ${pad(total)} · ${category}`;
+        }
+      }
+
+      if (statusEl) {
+        statusEl.textContent =
+          category === 'all'
+            ? `Mostrando todas las obras (${visibleCount}).`
+            : `Filtro ${category}: ${visibleCount} de ${total} obras mostradas.`;
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const category = btn.dataset.filterBtn ?? 'all';
+        applyFilter(category, true);
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      applyFilter('all', true);
+      buttons[0]?.focus();
+    });
+
+    // Permite abrir el archivo prefiltrado mediante ?categoria=...
+    const paramCategory = new URLSearchParams(window.location.search).get('categoria');
+    if (paramCategory && buttons.some((b) => b.dataset.filterBtn === paramCategory)) {
+      applyFilter(paramCategory, false);
+    }
+  };
+
+  initProjectArchive();
+  document.addEventListener('astro:page-load', initProjectArchive);
+</script>
+
+<style>
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    color: var(--accent-gold-text);
+    text-decoration: none;
+    padding-bottom: 0.15rem;
+    border-bottom: 1px solid transparent;
+    transition:
+      color 250ms ease,
+      border-color 250ms ease;
+  }
+
+  .back-link:hover,
+  .back-link:focus-visible {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent-gold);
+  }
+
+  .archive-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .archive-head {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+  }
+
+  .archive-counter {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0.45rem 0.75rem;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--accent-gold-text);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    white-space: nowrap;
+    align-self: flex-start;
+  }
+
+  @media (min-width: 768px) {
+    .archive-counter {
+      align-self: flex-end;
+    }
+  }
+
+  .counter-gem {
+    width: 5px;
+    height: 5px;
+    background: var(--accent-gold);
+    transform: rotate(45deg);
+    flex: none;
+  }
+
+  /* Barra de filtros neo-medieval editorial */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.65rem;
+    margin-top: 2.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .filter-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.55rem 0.95rem;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition:
+      color 250ms ease,
+      background-color 250ms ease,
+      border-color 250ms ease;
+  }
+
+  .filter-tab:hover {
+    color: var(--text-primary);
+    border-bottom-color: color-mix(in srgb, var(--accent-gold) 45%, transparent);
+  }
+
+  .filter-tab.is-active {
+    color: var(--accent-gold-text);
+    background: var(--bg-elevated);
+    border-color: color-mix(in srgb, var(--accent-gold) 45%, var(--border-subtle));
+    border-bottom-color: var(--accent-gold);
+  }
+
+  :global(html.dark) .filter-tab.is-active {
+    background-color: var(--bg-elevated);
+    background-image: radial-gradient(
+      circle at 50% 0%,
+      rgba(229, 184, 75, 0.14) 0%,
+      rgba(30, 27, 34, 0) 75%
+    );
+    color: var(--accent-gold);
+  }
+
+  /* Pequeño rombo heráldico en el borde inferior de la pestaña activa */
+  .filter-tab::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 5px;
+    height: 5px;
+    background: var(--accent-gold);
+    transform: translateX(-50%) rotate(45deg) scale(0);
+    opacity: 0;
+    transition:
+      transform 220ms ease,
+      opacity 220ms ease;
+    pointer-events: none;
+  }
+
+  .filter-tab.is-active::after {
+    transform: translateX(-50%) rotate(45deg) scale(1);
+    opacity: 1;
+  }
+
+  .archive-item {
+    height: 100%;
+  }
+
+  .archive-item[hidden] {
+    display: none;
+  }
+
+  @keyframes archiveCardIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .archive-item.is-entering {
+      animation: archiveCardIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--enter-index, 0) * 45ms);
+    }
+  }
+
+  .empty-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-block: 2rem;
+  }
+
+  .empty-inner p {
+    margin-inline: auto;
+  }
+
+  .empty-gem {
+    width: 8px;
+    height: 8px;
+    margin-bottom: 1rem;
+    background: var(--accent-gold);
+    transform: rotate(45deg);
+    opacity: 0.75;
+  }
+</style>

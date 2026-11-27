@@ -1,0 +1,104 @@
+﻿---
+interface Props {
+  href?: string;
+  class?: string;
+  /** Posición en la cuadrícula para el asentamiento escalonado (x70ms) */
+  stagger?: number;
+}
+
+const { href, class: className = '', stagger = 0 } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag href={href} class:list={['filigree-card', 'reveal-stone', className]} style={`--stagger-index: ${stagger};`}>
+  <span class="corner tl" aria-hidden="true"></span>
+  <span class="corner tr" aria-hidden="true"></span>
+  <span class="corner bl" aria-hidden="true"></span>
+  <span class="corner br" aria-hidden="true"></span>
+  <div class="content">
+    <slot />
+  </div>
+</Tag>
+
+<style>
+  .filigree-card {
+    position: relative;
+    display: block;
+    height: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    isolation: isolate;
+    transition:
+      border-color 250ms ease,
+      background-color 250ms ease;
+  }
+
+  /* Luz de vela emergiendo de la sombra (solo modo oscuro: --card-hover-glow) */
+  .filigree-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--card-hover-glow);
+    opacity: 0;
+    transition: opacity 250ms ease;
+    pointer-events: none;
+  }
+  .filigree-card:hover::before,
+  .filigree-card:focus-within::before {
+    opacity: 1;
+  }
+  .filigree-card:hover,
+  .filigree-card:focus-within {
+    border-color: color-mix(in srgb, var(--accent-gold) 45%, var(--border-subtle));
+  }
+
+  .content {
+    position: relative;
+    padding: 1.75rem;
+    height: 100%;
+  }
+
+  /* Escuadras ornamentales de 1px en las esquinas internas */
+  .corner {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 0 solid var(--accent-gold);
+    opacity: var(--filigree-opacity);
+    transition:
+      opacity 250ms ease,
+      filter 250ms ease;
+    pointer-events: none;
+  }
+  /* Pequeño rombo bordado en el vértice de cada escuadra */
+  .corner::after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--accent-gold);
+    transform: rotate(45deg);
+  }
+
+  .tl { top: 8px; left: 8px; border-top-width: 1px; border-left-width: 1px; }
+  .tr { top: 8px; right: 8px; border-top-width: 1px; border-right-width: 1px; }
+  .bl { bottom: 8px; left: 8px; border-bottom-width: 1px; border-left-width: 1px; }
+  .br { bottom: 8px; right: 8px; border-bottom-width: 1px; border-right-width: 1px; }
+
+  .tl::after { top: -2.5px; left: -2.5px; }
+  .tr::after { top: -2.5px; right: -2.5px; }
+  .bl::after { bottom: -2.5px; left: -2.5px; }
+  .br::after { bottom: -2.5px; right: -2.5px; }
+
+  .filigree-card:hover .corner,
+  .filigree-card:focus-visible .corner,
+  .filigree-card:focus-within .corner {
+    opacity: var(--filigree-opacity-hover);
+  }
+  /* Brillo claroscuro sutil en modo oscuro */
+  :global(html.dark) .filigree-card:hover .corner,
+  :global(html.dark) .filigree-card:focus-within .corner {
+    filter: drop-shadow(0 0 3px rgba(229, 184, 75, 0.55));
+  }
+</style>

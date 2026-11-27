@@ -1,0 +1,53 @@
+﻿---
+interface Props {
+  /** Monograma centrado en el escudo */
+  monogram?: string;
+  /** Tamaño en px del ancho (el alto se calcula) */
+  size?: number;
+  class?: string;
+  title?: string;
+}
+
+const { monogram = 'DC', size = 40, class: className = '', title = 'Emblema heráldico' } = Astro.props;
+const height = Math.round(size * (56 / 48));
+const drawLen = Math.ceil((size / 48) * 170);
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 48 56"
+  width={size}
+  height={height}
+  fill="none"
+  stroke="var(--accent-gold)"
+  stroke-width="1"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+  role="img"
+  aria-label={title}
+  class:list={['draw-svg', className]}
+  style={`--draw-len: ${drawLen};`}
+>
+  <!-- Contorno exterior del escudo -->
+  <path class="draw-path" d="M24 2 L44 8 V28 C44 40 35 49 24 54 C13 49 4 40 4 28 V8 Z" vector-effect="non-scaling-stroke"></path>
+  <!-- Contorno interior -->
+  <path class="draw-path" d="M24 6.5 L40 11.2 V28 C40 37.6 33 45 24 49.4 C15 45 8 37.6 8 28 V11.2 Z" opacity="0.55" vector-effect="non-scaling-stroke"></path>
+  <!-- Cabecera heráldica (jefe) -->
+  <path class="draw-path" d="M8 17 H40" opacity="0.55" vector-effect="non-scaling-stroke"></path>
+  <!-- Pequeño rombo en el jefe -->
+  <path class="draw-fill" d="M24 10.2 L26 12 L24 13.8 L22 12 Z" fill="var(--accent-gold)" stroke="none"></path>
+  <!-- Monograma -->
+  <text class="draw-fill"
+    x="24"
+    y="35"
+    text-anchor="middle"
+    font-family="Cinzel, 'Cormorant Garamond', serif"
+    font-size="13"
+    font-weight="700"
+    letter-spacing="0.5"
+    fill="var(--accent-gold)"
+    stroke="none"
+  >
+    {monogram}
+  </text>
+</svg>
